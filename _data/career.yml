@@ -135,6 +135,39 @@
   achievements:
   - Airflow 증분 적재 + 알림톡 알림 구성
   - 소스별 수집 DB 설계·정제
+- id: ga4-country-segmentation-etl
+  type: personal
+  company: 개인 프로젝트
+  project: GA4 BigQuery 국가·유저 세그먼트 ETL
+  role:
+  - Data Engineer
+  stack:
+  - BigQuery
+  - BigQuery ML (K-means)
+  - Python
+  - SQL
+  - Jinja2
+  summary: GA4 이커머스 공개 데이터를 BigQuery raw → staging → mart로 적재하고 국가별 시장·유저 세그먼트를 산출하는 ETL
+  achievements:
+  - raw 1 · staging 3 · mart 7개 테이블 3계층 설계, 일자 파티션 + 국가 클러스터링 적용
+  - 중첩 event_params·items를 UNNEST로 이벤트·아이템·세션 단위로 평탄화
+  - 국가별 퍼널·객단가·참여 지표의 중앙값 기준 규칙으로 시장 세그먼트 6종 분류
+  - 유저를 국가 내 PERCENT_RANK로 상대평가하고 시장 세그먼트별 가중치를 곱해 잠재가치 점수·세그먼트 산출
+  - Jinja2 SQL 템플릿 + CLI로 단계별(raw·staging·mart·ml) 실행, dry-run으로 스캔 바이트 사전 확인
+  - BigQuery ML K-means(군집 5개, 지표 11종)로 국가 자동 군집화 옵션 추가
+  architecture: |
+    flowchart LR
+    A[GA4 공개 events_*] --> B[(raw.events)]
+    B --> C[stg_events]
+    B --> D[stg_items]
+    C --> E[stg_sessions]
+    C --> F[country_features]
+    D --> F
+    F --> G[country_segments]
+    G --> H[user_country_features]
+    H --> I[user_segments]
+    F -.선택.-> K[BigQuery ML K-means]
+  github: https://github.com/kimyonghwan1996/ga4-country-segmentation-etl
 - id: oliveyoung-clone-ai-chatbot
   type: personal
   company: 개인 프로젝트
